@@ -5,6 +5,7 @@
 # Sel Lipi OCR 🇱🇰
 
 **An experimental OCR reading assistant for Sri Lankan stone inscriptions (*sel lipi*) and Sinhala handwriting — pure NumPy + Pillow, no deep-learning framework.**
+⭐ Star this repo if you find it useful — it helps more people discover Sri Lankan inscription research
 
 [![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![NumPy](https://img.shields.io/badge/NumPy-only-013243?logo=numpy&logoColor=white)](https://numpy.org/)
@@ -94,3 +95,10 @@ MIT — see [LICENSE](LICENSE). © 2026 Hasindu Sanahas
 <div align="center">
 <sub>Built in Sri Lanka 🇱🇰 · Contributions, labelled inscription photos and ideas welcome!</sub>
 </div>
+⭐ Star this repo if you find it useful — it helps more people discover Sri Lankan inscription research
+
+## Ways to help
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for how to test the demo and contribute labelled inscription data.
+- Pick up a [good first issue](https://github.com/HasinduSanahas/sel-lipi-ocr/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or share honest test results from a clear estampage.
+- Star and share the repo so more people interested in Sri Lankan inscription research can find it.
