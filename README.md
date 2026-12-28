@@ -31,6 +31,10 @@
 |---|---|---|
 | ![Demo inscription](demo_inscription.png) | ![Demo Sinhala](demo_sinhala.png) | ![Demo handwriting](demo_handwriting.png) |
 
+**Real handwriting test** — a sticky note of maths formulas. The model still cannot read this reliably (joined cursive); it is kept here as a hard test case:
+
+![Sticky note handwriting test](sticky-note-handwriting.jpg)
+
 </div>
 
 ## 🚀 Quick start
