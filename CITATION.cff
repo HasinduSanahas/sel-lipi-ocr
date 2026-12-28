@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Sel Lipi OCR"
+type: software
+authors:
+  - family-names: "Sanahas"
+    given-names: "Hasindu"
+repository-code: "https://github.com/HasinduSanahas/sel-lipi-ocr"
+license: MIT
+year: 2026
