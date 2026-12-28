@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1207"/><stop offset="0.6" stop-color="#2b1d0e"/><stop offset="1" stop-color="#120d06"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4a017"/><stop offset="1" stop-color="#f5d76e"/></linearGradient></defs>
+  <rect width="1200" height="360" fill="url(#bg)"/>
+  <circle cx="1080" cy="40" r="170" fill="#d4a017" opacity="0.10"/><circle cx="70" cy="330" r="140" fill="#d4a017" opacity="0.08"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle">
+    <text x="600" y="105" font-size="26" fill="#d4a017" font-weight="600" letter-spacing="6">SRI LANKA · STONE INSCRIPTIONS · ML</text>
+    <text x="600" y="195" font-size="84" fill="#ffffff" font-weight="800">Sel Lipi OCR</text>
+    <text x="600" y="252" font-size="30" fill="#e8dcc3">Reading ancient Sinhala stone inscriptions with pure NumPy</text>
+    <rect x="470" y="285" width="260" height="6" rx="3" fill="url(#gold)"/>
+  </g>
+</svg>
