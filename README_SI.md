@@ -434,3 +434,8 @@ Heritage Studies. ඒ data පාවිච්චි කරනවා නම් so
 `sarmisarmitha/sinhala-handwritten-ocr-623` (licence එකක් සඳහන්
 නැහැ; raw images මේ zip එකේ නැහැ, training script එක download
 කරනවා).
+
+## නිතර අසන ප්‍රශ්න
+
+අක්ෂර, විවෘත මූලාශ්‍ර තත්ත්වය, අවංක සීමාවන් සහ ලේබල් කළ ඡායාරූප දායක වන ආකාරය සඳහා [සිංහල FAQ](docs/FAQ_SI.md) බලන්න.
+
