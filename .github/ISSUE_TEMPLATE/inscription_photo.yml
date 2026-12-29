@@ -1,0 +1,54 @@
+name: Contribute a labelled inscription photo
+description: Share an inscription photo with its transcription to help train Sel Lipi OCR.
+title: "[Inscription photo]: "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping Sel Lipi OCR. Labelled real inscription
+        photos are the biggest help this project can get. Please read
+        the FAQ guidance on photographing inscriptions first.
+  - type: textarea
+    id: photo
+    attributes:
+      label: Inscription photo
+      description: Drag and drop your photo here, or paste a link to it. Straight-on and evenly lit, with the whole line of text in frame, works best.
+      placeholder: Drop your inscription photo here...
+    validations:
+      required: true
+  - type: textarea
+    id: transcription
+    attributes:
+      label: Transcription (true reading)
+      description: Transcribe what the inscription says, line by line. If you are unsure about a character, say so rather than guessing.
+      placeholder: Line 1...
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Location
+      description: Where is the inscription? Site, district, or coordinates if you are comfortable sharing them.
+      placeholder: e.g. Mihintale, Anuradhapura District
+    validations:
+      required: true
+  - type: dropdown
+    id: period
+    attributes:
+      label: Script / period (if known)
+      description: Your best estimate; choose "Not sure" if you do not know.
+      options:
+        - Early Brahmi
+        - Later Sinhala inscription
+        - Sinhala handwriting
+        - Not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Permission
+      options:
+        - label: I took this photo myself, or I have permission to share it under an open license for use in this project.
+          required: true
