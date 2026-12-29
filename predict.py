@@ -117,7 +117,12 @@ def script_models():
     models = {}
     brahmi = _cnn_fn("model_cnn_v4.npz")
     if brahmi is not None:
-        models["brahmi"] = (brahmi, CLASSES, None,
+        # v10: regression fix (speckle-cleaned cells + v4 bands) and
+        # decode tuning; held-out Brahmi 38.2% -> 40.4%.
+        models["brahmi"] = (brahmi, CLASSES,
+                            {"valley_weight": 3.6, "skip_cost": 1.5,
+                             "top_k": 10, "clean_cells": True,
+                             "brahmi_bands": True},
                             "මුල් බ්‍රාහ්මී (Early Brahmi)")
     sinhala = _cnn_fn("model_sinhala.npz")
     if sinhala is not None:
@@ -197,7 +202,7 @@ def read_routed(path, script="auto", invert=False):
     if not models:
         sys.exit("no script model found - train one first "
                  "(train_cnn_v4.py / train_sinhala.py)")
-    from line_reader import choose_mask, line_bands
+    from line_reader import brahmi_bands, choose_mask, line_bands
     ranked = _ranked_masks(img)
     families = _family_masks(ranked)
     # Candidates: Brahmi on the exact v4 mask choice (preserves its
@@ -245,7 +250,7 @@ def read_routed(path, script="auto", invert=False):
                                for m, mk, ls in families]
     probe = {}   # (script, mode) -> (score, lines, probe_bands, bands, mask)
     for name, mode, mask, prior in candidates:
-        bands = line_bands(mask)
+        bands = brahmi_bands(mask) if name == "brahmi" else line_bands(mask)
         if not bands:
             continue
         heights = np.array([b["y1"] - b["y0"] + 1 for b in bands],

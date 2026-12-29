@@ -1,4 +1,4 @@
-# ශ්‍රී ලංකා ශෛල ලිපි + සිංහල අත් අකුරු කියවන ML model එක (v9)
+# ශ්‍රී ලංකා ශෛල ලිපි + සිංහල අත් අකුරු කියවන ML model එක (v10)
 
 ශෛල ලිපිවල අකුරු කියවා Roman අකුරුවලටත්, අද සිංහල අකුරුවලටත්
 හරවන machine learning model එකක්. v7 එකේ script model තුනක් තියෙනවා:
@@ -288,6 +288,33 @@ default CTC reader එකයි. ඔයාගේ ගල් photo, දෙමළ/�
 training එකකින් තවත් ලොකු model එකක්/වැඩි epochs, ලොකු label
 කරපු පේළි dataset එකක් (SinOCR වගේ), භාග/වර්ගමූල වලට
 2D layout handling එකක්, පසුකාලීන සිංහලටත් CTC එකක්.
+
+## v10 එකේ අලුත් දේවල් — regression fix එක + decode tuning
+
+අලුත් weights නැහැ; decode පැත්ත විතරයි. v7 එකේ වේගය සඳහා දාපු
+fast cell normalization එකෙන් Brahmi DP reader එක regress වෙලා
+තිබුණා (speckle cleaning නැති නිසා ගල් කුහර ලප cell එකේ
+bounding box එක ඇදලා අකුර හැකිළුවා; CNN එක train වෙලා තිබුණේ
+clean කරපු crops වලින්). v10 එකේ Brahmi path එක ආයෙත්
+speckle-cleaned `normalize_crop` එකයි, v4 line-band ක්‍රමයයි
+(merge gap 0.35, tall-band split නැහැ) පාවිච්චි කරනවා —
+අත් අකුරු path එක වෙනස් නැහැ. ඒ එක්කම validation එකෙන් tune
+කරපු DP parameters (valley_weight 3.6, skip_cost 1.5, top_k 10)
+සහ අත් අකුරු CTC ensemble එකේ අලුත් settings (v9 weight 0.2,
+blank bias −1.0, beam search) දැම්මා. Brahmi කියවීම ටිකක්
+හෙමින් වෙනවා speckle cleaning නිසා.
+
+### v10 ප්‍රතිඵල (held-out, කලින් test මයි)
+
+| test එක | කලින් | v10 |
+|---|---|---|
+| බ්‍රාහ්මී DP, held-out ලිපි 47 (අක්ෂර 751) | 38.2% (edit 464) | **40.4%** (edit 448) |
+| අත් අකුරු CTC ensemble, held-out පේළි 123 (අක්ෂර 2,715) | 18.8% (edit 2,205) | **19.7%** (edit 2,179) |
+
+තාම research stage එකේමයි — 40.4% කියන්නෙත් අක්ෂර 5න් 2ක්
+විතරයි හරියට එන්නේ. Output එක තහවුරු කරපු කියවීමක් නෙවෙයි,
+අනුමානයක් විතරයි.
+
 
 ## මේකෙ තියෙන්නේ මොනවද?
 
