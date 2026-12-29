@@ -65,9 +65,9 @@ Training data (~193 MB of estampage crops & handwriting lines) is not included i
 
 | Task | Held-out test | Score |
 |---|---|---|
-| Early Brahmi, whole inscriptions | 47 inscriptions, 751 syllables | **38.2%** syllable accuracy (DP reader) |
+| Early Brahmi, whole inscriptions | 47 inscriptions, 751 syllables | **40.4%** syllable accuracy (DP reader) |
 | Early Brahmi, CTC ensemble | same | 30.6% |
-| Sinhala handwriting, real lines | 123 held-out lines | **18.8%** line accuracy (v8+v9 ensemble) |
+| Sinhala handwriting, real lines | 123 held-out lines | **19.7%** line accuracy (v8+v9 ensemble) |
 
 ## ⚠️ Honest limits
 
