@@ -99,7 +99,7 @@ def get_lm():
 
 
 # ------------------------------------------------------------ line bands --
-def _row_runs(mask):
+def _row_runs(mask, gap_frac=0.16, gap_min=4):
     """Text-line bands from the horizontal ink projection."""
     h_img, w_img = mask.shape
     rows = mask.sum(axis=1).astype(float)
@@ -122,7 +122,7 @@ def _row_runs(mask):
     # line spacing was tight (a 4-line maths note read as 1 line).
     merged = []
     for r in runs:
-        if merged and r[0] - merged[-1][1] <= max(4, 0.16 * (merged[-1][1] - merged[-1][0] + 1)):
+        if merged and r[0] - merged[-1][1] <= max(gap_min, gap_frac * (merged[-1][1] - merged[-1][0] + 1)):
             merged[-1][1] = r[1]
         else:
             merged.append(list(r))
@@ -306,7 +306,11 @@ def build_cells(mask, line, classify_fn, params=None):
                 "boundary_density": float(col_smooth[min(xe, len(col_smooth) - 1)]
                                           / max(med_h, 1.0)),
             })
-            vecs.append(_normalize_cell(crop))
+            # v10: Brahmi uses speckle-cleaned normalize_crop (the
+            # CNN was trained on cleaned crops; the fast path
+            # regressed held-out Brahmi 38.2% -> 31.6%).
+            vecs.append(normalize_crop(crop) if p.get("clean_cells")
+                        else _normalize_cell(crop))
     cells = []
     if vecs:
         probs = []
@@ -507,6 +511,15 @@ def line_bands(mask):
     return out
 
 
+def brahmi_bands(mask):
+    """v10: estampage line bands the v4 way — old row-run merge gap
+    (0.35 of band height, min 8) and no tall-band split.  The v7
+    handwriting band changes (gap 0.16 + _split_tall_band) slightly
+    hurt Brahmi; handwriting keeps line_bands()."""
+    bands = _row_runs(mask, gap_frac=0.35, gap_min=8)
+    return bands if bands else _component_bands(mask)
+
+
 def read_mask_lines(mask, classify_fn, params=None, classes=None, lm=None,
                     bands=None):
     """Read all lines in an already-chosen ink mask."""
@@ -514,7 +527,9 @@ def read_mask_lines(mask, classify_fn, params=None, classes=None, lm=None,
     # lines (band far taller than a glyph) by component clustering;
     # a single estampage band is about one glyph tall and is untouched,
     # preserving held-out Brahmi line accuracy.
-    bands = bands if bands is not None else line_bands(mask)
+    if bands is None:
+        bands = (brahmi_bands(mask) if (params or {}).get("brahmi_bands")
+                 else line_bands(mask))
     lines = []
     for band in bands:
         cells, meta = build_cells(mask, band, classify_fn, params)

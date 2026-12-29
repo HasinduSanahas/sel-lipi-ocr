@@ -12,7 +12,7 @@ import os
 import numpy as np
 from PIL import Image
 
-from crnn import CRNN, ctc_greedy_decode
+from crnn import CRNN, ctc_beam_decode, ctc_greedy_decode
 from labels import CLASSES as BRAHMI_CLASSES
 from labels_handwriting import HANDWRITING_CLASSES
 from line_reader import choose_mask, line_bands
@@ -25,7 +25,8 @@ _CLASSES = {"brahmi": BRAHMI_CLASSES, "handwriting": HANDWRITING_CLASSES}
 _FILES = {"brahmi": "model_crnn_brahmi.npz",
           "handwriting": "model_crnn_handwriting.npz"}
 # (v9 weight, blank-logit bias) per script, validation-tuned
-_ENSEMBLE = {"brahmi": (0.65, 0.0), "handwriting": (0.35, -1.5)}
+# v10 handwriting: weight 0.35->0.2, blank bias -1.5->-1.0, beam
+_ENSEMBLE = {"brahmi": (0.65, 0.0), "handwriting": (0.2, -1.0)}
 
 
 class _Ensemble:
@@ -36,6 +37,7 @@ class _Ensemble:
         v8_path = os.path.join(HERE, f"model_crnn_{script}_v8.npz")
         self.v8 = CRNN.load(v8_path) if os.path.exists(v8_path) else None
         self.weight_v9, self.blank_bias = _ENSEMBLE[script]
+        self.beam = script == "handwriting"  # v10 beam decode
         if self.v8 is None:
             self.weight_v9, self.blank_bias = 1.0, 0.0
         self.class_indices = self.v9.class_indices
@@ -80,7 +82,9 @@ def read_array(model, arr):
     img[0, :, :arr.shape[1]] = arr
     logits = model.forward(img).data[0, :arr.shape[1] // 8].copy()
     logits[:, -1] += getattr(model, "blank_bias", 0.0)
-    ids, conf, confs = ctc_greedy_decode(logits)
+    decode = ctc_beam_decode if getattr(model, "beam", False) \
+        else ctc_greedy_decode
+    ids, conf, confs = decode(logits)
     if getattr(model, "class_indices", None):
         ids = [model.class_indices[i] for i in ids]
     return ids, conf, confs
