@@ -101,4 +101,4 @@ MIT — see [LICENSE](LICENSE). © 2026 Hasindu Sanahas
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) for how to test the demo and contribute labelled inscription data.
 - Pick up a [good first issue](https://github.com/HasinduSanahas/sel-lipi-ocr/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or share honest test results from a clear estampage.
-- Star and share the repo so more people interested in Sri Lankan inscription research can find it.
+- Read the [FAQ](docs/FAQ.md) — scripts covered, honest limits, and how to contribute labelled photos — and star and share the repo so more people interested in Sri Lankan inscription research can find it.
