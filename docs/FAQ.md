@@ -42,3 +42,8 @@ Labelled inscription photos are the biggest help this project can get.
 Even a small number of well-labelled real photos helps more than a
 large number of unlabelled ones, because real rock photos are exactly
 where the current models struggle.
+
+
+## Which accuracy figure should I quote?
+
+Quote the held-out figure for the model version you used, and say that it is held-out. For v10 that is 40.4% syllable accuracy for Brahmi and 19.7% character accuracy for Sinhala handwriting. Demo outputs in EXAMPLES.md are illustrations, not accuracy evidence.
