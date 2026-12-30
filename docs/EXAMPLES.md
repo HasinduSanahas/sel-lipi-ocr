@@ -17,8 +17,8 @@ inventing one — run the predictor yourself to see current output.
 
 | Evaluation | True reading source | Model output (aggregate) | Honest notes |
 | --- | --- | --- | --- |
-| Early Brahmi inscriptions | 47 held-out inscriptions, 751 syllables | 38.2% syllable accuracy (dynamic-programming segmenter); 30.6% (CTC baseline) | Research-stage. Most syllables are still read incorrectly, so output always needs human checking. |
-| Sinhala handwriting | 123 held-out lines | 18.8% character accuracy | Cursive handwriting remains largely unreadable for the current model. |
+| Early Brahmi inscriptions | 47 held-out inscriptions, 751 syllables | 40.4% syllable accuracy (v10, dynamic-programming segmenter); 30.6% (CTC baseline) | Research-stage. Most syllables are still read incorrectly, so output always needs human checking. |
+| Sinhala handwriting | 123 held-out lines | 19.7% character accuracy (v10) | Cursive handwriting remains largely unreadable for the current model. |
 | Real rock photos | — | No reliable number yet | Weathering, lighting, and erosion make real photos much harder than the synthetic demos above. Labelled real photos are the biggest help — see [FAQ.md](FAQ.md). |
 
 ## How to read these numbers
