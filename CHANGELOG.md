@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: EXAMPLES.md held-out figures updated to the v10 results (Brahmi 40.4%, handwriting 19.7%).
+
 ## v10 — 2026-12-29
 
 Decode-only update; no new weights.
