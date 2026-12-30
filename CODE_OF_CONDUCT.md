@@ -18,3 +18,9 @@ Sel Lipi OCR is a small research project. Everyone taking part — in issues, pu
 ## Enforcement
 
 The maintainer may edit or remove comments, close issues or pull requests, and block accounts that violate this code. To report a problem, contact the maintainer privately through GitHub.
+
+
+## Reviewing contributions
+
+- Critique the work, not the person, and explain the reason behind a requested change.
+- Welcome first-time contributors and point them to a concrete next step.
