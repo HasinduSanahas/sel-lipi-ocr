@@ -18,3 +18,9 @@ Never post passwords, access tokens, API keys, private keys, or personal data in
 ## Scope
 
 Reports about the code and demo in this repository are in scope. The model's reading accuracy is a research limitation, not a security issue — please use a regular issue for incorrect readings.
+
+
+## Safe reporting
+
+- Redact tokens, keys, and personal data from screenshots and logs before sharing them.
+- If a secret was exposed, rotate it first, then report where it appeared.

@@ -13,6 +13,13 @@ inventing one — run the predictor yourself to see current output.
 | [`demo_inscription.png`](../demo_inscription.png) — synthetic Early Brahmi line rendered by `make_demo.py` | `devanapiya tisa maharaja / budha sarana` | Not recorded as text in this repo; reproduce with `python predict.py demo_inscription.png` | This is a clean synthetic render, not a weathered rock photo. Good performance here does **not** mean real inscriptions read this well. |
 | [`demo_sinhala.png`](../demo_sinhala.png) — synthetic Sinhala line rendered by `make_demo_sinhala.py` | `devanapiya tisa maharaja / budha sarana` | Not recorded as text in this repo; reproduce with `python predict.py demo_sinhala.png` | Same caveat: printed/rendered glyphs are far easier than cursive handwriting or carved, eroded stone. |
 
+
+## How to read these examples
+
+- Demo inputs show the pipeline end to end; they are not accuracy evidence.
+- Held-out figures (Brahmi 40.4%, handwriting 19.7% for v10) come from data not used in training.
+- When an output looks wrong, check the honest-notes column before changing the model.
+
 ## Held-out results (from the README)
 
 | Evaluation | True reading source | Model output (aggregate) | Honest notes |
