@@ -9,7 +9,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![NumPy](https://img.shields.io/badge/NumPy-only-013243?logo=numpy&logoColor=white)](https://numpy.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/status-research%20experiment-orange)](#-honest-limits)
 
 [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Results](#-results) · [Limits](#-honest-limits) · [සිංහල](README_SI.md)
@@ -90,7 +90,7 @@ This is a research experiment, **not** a reliable inscription reader:
 
 ## 📄 License
 
-MIT — see [LICENSE](LICENSE). © 2026 Hasindu Sanahas
+Apache-2.0 — see [LICENSE](LICENSE). © 2026 Hasindu Sanahas
 
 <div align="center">
 <sub>Built in Sri Lanka 🇱🇰 · Contributions, labelled inscription photos and ideas welcome!</sub>
