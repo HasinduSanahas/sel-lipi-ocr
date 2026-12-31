@@ -466,3 +466,6 @@ Heritage Studies. ඒ data පාවිච්චි කරනවා නම් so
 
 අක්ෂර, විවෘත මූලාශ්‍ර තත්ත්වය, අවංක සීමාවන් සහ ලේබල් කළ ඡායාරූප දායක වන ආකාරය සඳහා [සිංහල FAQ](docs/FAQ_SI.md) බලන්න.
 
+## 📄 License
+
+Apache-2.0 — see [LICENSE](LICENSE). © 2026 Hasindu Sanahas
