@@ -469,3 +469,13 @@ Heritage Studies. ඒ data පාවිච්චි කරනවා නම් so
 ## 📄 License
 
 Apache-2.0 — see [LICENSE](LICENSE). © 2026 Hasindu Sanahas
+
+
+## Docs
+
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Model card](docs/MODEL-CARD.md)
+- [Contributing data (Sinhala)](docs/CONTRIBUTING-DATA-SI.md)
+- [Limitations (Sinhala)](docs/LIMITATIONS-SI.md)
+- [Examples (Sinhala)](docs/EXAMPLES-SI.md)
+- [FAQ additions](docs/FAQ-ADDITIONS.md)
