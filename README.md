@@ -110,3 +110,10 @@ Apache-2.0 — see [LICENSE](LICENSE). © 2026 Hasindu Sanahas
 - [Changelog](CHANGELOG.md) — release and documentation changes.
 - [Contributing](CONTRIBUTING.md) — how to propose a change.
 - [Security](SECURITY.md) — how to report a problem safely.
+
+- [Error analysis](docs/ERROR-ANALYSIS.md) — Day 4 error analysis.
+- [Research log](docs/RESEARCH-LOG.md) — research notes and decisions.
+- [Data collection](docs/DATA-COLLECTION.md) — how labelled data is collected.
+- [Evaluation](docs/EVALUATION.md) — evaluation protocol.
+- [Glossary](docs/GLOSSARY.md) — terms used in this project.
+- [2027 roadmap](docs/ROADMAP-2027.md) — plans for 2027.
