@@ -1,8 +1,27 @@
 # Changelog
 
-## Unreleased
+## v11 — 2027-01-02
 
-- Docs: EXAMPLES.md held-out figures updated to the v10 results (Brahmi 40.4%, handwriting 19.7%).
+Decode-only update; no new weights. Error analysis (Day 4) showed
+59% of v10's validation errors were deletions — the reader missed
+syllables entirely (predicted 287 of 420). Two changes, tuned on
+validation only (24 train-split inscriptions, 420 syllables;
+trigram counts excluded the validation inscriptions while tuning):
+
+- **Trigram syllable LM** (train split, interpolated toward the
+  bigram LM, beta 2, lm_weight 0.3, beam 30).
+- **Higher cell_bonus** 2.0 → 3.5 with valley_weight 4.5,
+  skip_cost 1.0 — encourages reading more syllables instead of
+  skipping stretches.
+
+Validation: edit 228 → 188 (45.7% → 55.2%). One pre-registered
+held-out confirmation (47 inscriptions / 751 syllables, trigram
+refit on the full train split as shipped): Brahmi DP
+**40.4% → 43.7%** (edit 448 → 423). Handwriting unchanged at
+19.7%. Known tradeoff: on the clean synthetic demo inscription
+the higher cell bonus over-segments (extra inserted syllables);
+real estampages improve. Still a research-stage reading
+assistant, not a reliable inscription reader.
 
 ## v10 — 2026-12-29
 

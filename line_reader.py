@@ -61,6 +61,8 @@ class SyllableLM:
         self.uni = np.full(N_CLASSES, 0.05)
         self.bi = {}
         self.ctx = np.zeros(N_CLASSES)
+        self.tri = {}       # v11: (prev2, prev1, cur) -> count
+        self.tri_ctx = {}   # v11: (prev2, prev1) -> count
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
                 data = json.load(f)
@@ -72,9 +74,27 @@ class SyllableLM:
                 if a in ID_TO_IDX and b in ID_TO_IDX:
                     self.bi[(ID_TO_IDX[a], ID_TO_IDX[b])] = n
                     self.ctx[ID_TO_IDX[a]] += n
+            for key, n in data.get("trigram", {}).items():
+                a, b, c = key.split(" ")
+                if a in ID_TO_IDX and b in ID_TO_IDX and c in ID_TO_IDX:
+                    ia, ib, ic = ID_TO_IDX[a], ID_TO_IDX[b], ID_TO_IDX[c]
+                    self.tri[(ia, ib, ic)] = n
+                    self.tri_ctx[(ia, ib)] = self.tri_ctx.get((ia, ib), 0) + n
         self.uni_p = self.uni / self.uni.sum()
         self.log_uni = np.log(self.uni_p)
         self.alpha = 20.0  # backoff strength to unigram
+        self._bi_matrix = None
+
+    def bi_matrix(self):
+        """[prev, cur] bigram log-probs; row N_CLASSES = start."""
+        if self._bi_matrix is None:
+            m = np.zeros((N_CLASSES + 1, N_CLASSES))
+            for prev in range(N_CLASSES):
+                for cur in range(N_CLASSES):
+                    m[prev, cur] = self.log_prob(prev, cur)
+            m[N_CLASSES] = [self.log_prob(None, c) for c in range(N_CLASSES)]
+            self._bi_matrix = m
+        return self._bi_matrix
 
     def log_prob(self, prev, cur):
         if cur >= N_CLASSES:  # later-Sinhala-only class: rare, flat prior
@@ -337,6 +357,13 @@ def decode(cells, meta, params=None, lm=None, classes=None):
     classes defaults to the Early Brahmi label set; v5 passes the
     later-Sinhala set (whose first 280 entries match, so the same LM
     indices apply; extra classes get the LM's backoff via log_prob).
+
+    v11: params may set "trigram_beta" (Brahmi only) — DP state becomes
+    the last two labels and the LM term interpolates trigram counts
+    (train split) toward the bigram probability:
+        P = (count(prev2,prev1,cur) + beta * P_bigram) / (ctx + beta)
+    "beam" caps predecessor states kept per position (default 14,
+    30 with trigram). Without trigram_beta behaviour is as before.
     """
     classes = classes or CLASSES
     p = {**DEFAULT_PARAMS, **(params or {})}
@@ -348,66 +375,97 @@ def decode(cells, meta, params=None, lm=None, classes=None):
     for c in cells:
         by_start.setdefault(c["i"], []).append(c)
     n_pos = len(meta["positions"])
-    # dp[pos] = {label: (score, prev_pos, prev_label, cell)}
+    beta = p.get("trigram_beta")
+    use_tri = beta is not None and len(classes) <= N_CLASSES and bool(lm.tri)
+    beam = int(p.get("beam", 30 if use_tri else 14))
+    bi = lm.bi_matrix() if use_tri else None
+    pb = np.exp(bi) if use_tri else None
+    # dp[pos] = {state: (score, prev_pos, prev_state, cell)}
+    # state is a label, or (prev_label, label) with trigram.
     dp = [dict() for _ in range(n_pos)]
-    # seed: a reading may start at any position, paying for skipped width
     for i in range(n_pos):
         skip = (meta["positions"][i] - meta["x_lo"]) / adv
         if skip > 3.0:
             break
-        dp[i][None] = (-p["skip_cost"] * skip, None, None, None)
+        dp[i][(None, None) if use_tri else None] = (
+            -p["skip_cost"] * skip, None, None, None)
     for i in range(n_pos):
-        if len(dp[i]) > 14:  # beam: keep only the best predecessor labels
-            keep = sorted(dp[i].items(), key=lambda kv: -kv[1][0])[:14]
+        if len(dp[i]) > beam:
+            keep = sorted(dp[i].items(), key=lambda kv: -kv[1][0])[:beam]
             dp[i] = dict(keep)
         if not dp[i] or i not in by_start:
             continue
-        # best predecessor score for each possible next label is computed
-        # on demand and cached per position
+        states = list(dp[i].keys())
+        scores = np.array([dp[i][s][0] for s in states])
+        if use_tri:
+            p1 = np.array([N_CLASSES if s[1] is None else s[1]
+                           for s in states])
         pred_cache = {}
 
-        def best_pred(cur_label, _i=i, _cache=pred_cache):
+        def best_pred(cur_label, _states=states, _scores=scores,
+                      _cache=pred_cache, _i=i):
             if cur_label not in _cache:
-                best = (-1e18, None)
-                for prev_label, (score, *_rest) in dp[_i].items():
-                    s = score + p["lm_weight"] * lm.log_prob(prev_label, cur_label)
-                    if s > best[0]:
-                        best = (s, prev_label)
-                _cache[cur_label] = best
+                if use_tri and cur_label < N_CLASSES:
+                    n = np.array(
+                        [lm.tri.get((s[0], s[1], cur_label), 0)
+                         if s[0] is not None else 0 for s in _states],
+                        dtype=float)
+                    ctx = np.array(
+                        [lm.tri_ctx.get((s[0], s[1]), 0)
+                         if s[0] is not None else 0 for s in _states],
+                        dtype=float)
+                    lp = np.log((n + beta * pb[p1, cur_label]) / (ctx + beta))
+                    lp = np.where(ctx > 0, lp, bi[p1, cur_label])
+                    tot = _scores + p["lm_weight"] * lp
+                    k = int(np.argmax(tot))
+                    _cache[cur_label] = (float(tot[k]), _states[k])
+                else:
+                    best = (-1e18, None)
+                    for prev_label, (score, *_rest) in dp[_i].items():
+                        prev = prev_label[1] if use_tri else prev_label
+                        s = score + p["lm_weight"] * lm.log_prob(
+                            prev, cur_label)
+                        if s > best[0]:
+                            best = (s, prev_label)
+                    _cache[cur_label] = best
             return _cache[cur_label]
 
         for cell in by_start[i]:
             width_pen = -p["width_weight"] * min(
                 4.0, ((cell["width"] - adv) / (p["width_sigma"] * adv)) ** 2)
-            valley_pen = -p["valley_weight"] * min(cell["boundary_density"], 1.0)
+            valley_pen = -p["valley_weight"] * min(
+                cell["boundary_density"], 1.0)
             base = p["cell_bonus"] + width_pen + valley_pen
-            for label, logp in cell["labels"]:
-                pred_score, prev_label = best_pred(label)
+            for label, logp in cell["labels"][:int(p["top_k"])]:
+                pred_score, prev_state = best_pred(label)
                 if pred_score <= -1e17:
                     continue
                 total = pred_score + p["cls_weight"] * logp + base
-                cur = dp[cell["j"]].get(label)
+                state = (prev_state[1], label) if use_tri else label
+                cur = dp[cell["j"]].get(state)
                 if cur is None or total > cur[0]:
-                    dp[cell["j"]][label] = (total, i, prev_label, cell)
+                    dp[cell["j"]][state] = (total, i, prev_state, cell)
     # finish anywhere near the end, paying for skipped tail width
     best = (-1e18, None, None)
     for j in range(n_pos):
         skip = (meta["x_hi"] - meta["positions"][j]) / adv
         if skip > 3.0:
             continue
-        for label, (score, *_rest) in dp[j].items():
+        for state, (score, *_rest) in dp[j].items():
+            label = state[1] if use_tri else state
             if label is None:
                 continue
             total = score - p["skip_cost"] * skip
             if total > best[0]:
-                best = (total, j, label)
+                best = (total, j, state)
     if best[1] is None:
         return []
     # backtrack
     out = []
-    j, label = best[1], best[2]
-    while label is not None:
-        _score, prev_pos, prev_label, cell = dp[j][label]
+    j, state = best[1], best[2]
+    while state is not None and (state[1] if use_tri else state) is not None:
+        label = state[1] if use_tri else state
+        _score, prev_pos, prev_state, cell = dp[j][state]
         prob = float(np.exp(dict(cell["labels"])[label]))
         out.append({"label": label, "id": classes[label]["id"],
                     "roman": classes[label]["roman"],
@@ -416,7 +474,7 @@ def decode(cells, meta, params=None, lm=None, classes=None):
                     "y0": cell["y0"], "y1": cell["y1"],
                     "alternatives": [(classes[t]["roman"], float(np.exp(lp)))
                                      for t, lp in cell["labels"][:3]]})
-        j, label = prev_pos, prev_label
+        j, state = prev_pos, prev_state
     out.reverse()
     return out
 

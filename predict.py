@@ -117,12 +117,13 @@ def script_models():
     models = {}
     brahmi = _cnn_fn("model_cnn_v4.npz")
     if brahmi is not None:
-        # v10: regression fix (speckle-cleaned cells + v4 bands) and
-        # decode tuning; held-out Brahmi 38.2% -> 40.4%.
+        # v11: trigram LM + higher cell_bonus (deletions were the main
+        # error); validation-tuned, held-out Brahmi 40.4% -> 43.7%.
         models["brahmi"] = (brahmi, CLASSES,
-                            {"valley_weight": 3.6, "skip_cost": 1.5,
-                             "top_k": 10, "clean_cells": True,
-                             "brahmi_bands": True},
+                            {"cell_bonus": 3.5, "valley_weight": 4.5,
+                             "skip_cost": 1.0, "top_k": 10, "beam": 30,
+                             "trigram_beta": 2, "lm_weight": 0.3,
+                             "clean_cells": True, "brahmi_bands": True},
                             "මුල් බ්‍රාහ්මී (Early Brahmi)")
     sinhala = _cnn_fn("model_sinhala.npz")
     if sinhala is not None:
